@@ -1,11 +1,19 @@
 # FSS-CNN
 
-CNN regression model for estimating temperature from FSS speckle TIFF images.
+Predicción de temperatura a partir de patrones speckle de FSS usando una CNN de regresión.
 
-The original notebooks are kept in the repository, but the reproducible entry
-points are now the Python scripts in `scripts/`.
+Este repo toma imágenes TIFF de speckle, extrae la temperatura desde el nombre del archivo y entrena un modelo para estimar esa temperatura de forma reproducible. Las notebooks originales siguen disponibles, pero el flujo recomendado ahora está en `scripts/` y `fss_cnn/`.
 
-## Setup
+![Regression result](figures/Reg3.png)
+
+## Por qué es útil
+
+- Carga los TIFF en orden estable, así los índices y splits son reproducibles.
+- Usa el mismo preprocesamiento en entrenamiento y predicción.
+- Reporta métricas de regresión reales: MAE, RMSE, MSE, error máximo y R2.
+- Incluye scripts, tests, CI y empaquetado básico para salir del modo "solo notebook".
+
+## Instalación
 
 ```bash
 python -m venv .venv
@@ -14,56 +22,55 @@ pip install -r requirements.txt
 git lfs pull
 ```
 
-`model.h5`, `weights.h5`, TIFF files, and future `.keras` artifacts are tracked
-with Git LFS. If `model.h5` is only a small text file that starts with
-`version https://git-lfs.github.com/spec/v1`, run `git lfs pull`.
+Los modelos, pesos e imágenes TIFF se manejan con Git LFS. Si `model.h5` aparece como un archivo de texto pequeño que empieza por `version https://git-lfs.github.com/spec/v1`, falta ejecutar `git lfs pull`.
 
-## Train
+## Entrenar
 
 ```bash
 python scripts/train.py --data-dir dataset --epochs 300 --model-out artifacts/model.keras
 ```
 
-Useful development run:
+Prueba rápida de desarrollo:
 
 ```bash
 python scripts/train.py --data-dir dataset --epochs 1 --limit 16 --model-out artifacts/smoke.keras
 ```
 
-## Predict
+## Predecir
 
-Predict by dataset index:
+Por índice del dataset ordenado:
 
 ```bash
 python scripts/predict.py --data-dir dataset --model artifacts/model.keras --index 40
 ```
 
-Predict one file:
-
-```bash
-python scripts/predict.py --image dataset/0040FSS_1490.0nm_02.5mm_008.0C.tiff --model artifacts/model.keras
-```
-
-If you only have weights, the script can rebuild the architecture:
+Con pesos existentes:
 
 ```bash
 python scripts/predict.py --data-dir dataset --weights weights.h5 --index 40
 ```
 
-## Notes
+## Desarrollo
 
-- Image files are loaded in sorted order for reproducible indexing.
-- Labels are parsed from the temperature embedded after `mm_` in each filename.
-- Training and prediction use the same preprocessing: grayscale resize,
-  `float32` conversion, normalization to `[0, 1]`, and repeat to 3 channels.
-- Regression metrics are MAE and RMSE; classification accuracy is intentionally
-  not used.
-
-## Development
-
-For a lighter test-only environment that does not install TensorFlow:
+Para correr tests sin instalar TensorFlow:
 
 ```bash
 pip install -e ".[test]"
 python -m pytest -q
 ```
+
+## Estructura
+
+```text
+fss_cnn/        Código reusable: datos, modelo y artefactos
+scripts/        Entrenamiento y predicción por CLI
+tests/          Tests de parsing y preprocesamiento
+dataset/        Specklegrams TIFF
+figures/        Resultados visuales del entrenamiento
+```
+
+## Notas
+
+- La etiqueta se extrae del valor de temperatura después de `mm_` en el nombre del TIFF.
+- El preprocesamiento convierte a escala de grises, redimensiona a `126x126`, normaliza a `[0, 1]` y replica a 3 canales.
+- El formato recomendado para nuevos modelos es `.keras`; los `.h5` heredados se conservan por compatibilidad.

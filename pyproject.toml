@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fss-cnn"
+version = "0.1.0"
+description = "CNN regression utilities for FSS speckle temperature prediction."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "matplotlib>=3.7",
+    "scikit-learn>=1.3",
+    "tensorflow>=2.13",
+]
+test = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["fss_cnn*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -58,3 +58,12 @@ python scripts/predict.py --data-dir dataset --weights weights.h5 --index 40
   `float32` conversion, normalization to `[0, 1]`, and repeat to 3 channels.
 - Regression metrics are MAE and RMSE; classification accuracy is intentionally
   not used.
+
+## Development
+
+For a lighter test-only environment that does not install TensorFlow:
+
+```bash
+pip install -e ".[test]"
+python -m pytest -q
+```
